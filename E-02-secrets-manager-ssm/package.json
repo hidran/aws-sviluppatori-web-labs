@@ -1,0 +1,14 @@
+{
+  "name": "aws-lab-e02-secrets-manager-ssm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Loader Node.js 22+ ESM con cache TTL per SSM Parameter Store e AWS Secrets Manager",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.700.0",
+    "@aws-sdk/client-ssm": "^3.700.0"
+  }
+}

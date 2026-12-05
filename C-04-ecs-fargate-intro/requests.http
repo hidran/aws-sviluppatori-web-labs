@@ -1,0 +1,18 @@
+### Sostituite con il DNS name reale del vostro Application Load Balancer (porta 80 nel lab)
+@baseUrl = http://INSERITE-IL-VOSTRO-ALB-123456789.eu-south-1.elb.amazonaws.com
+
+### 1. Verificate l'Health Check HTTP del Target Group ALB
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Verificate che la risposta provenga dal task ECS Fargate (osservate hostname diverso tra più task!)
+GET {{baseUrl}}/api/info
+Accept: application/json
+
+### 3. Elenco corsi servito dal cluster Amazon ECS Fargate
+GET {{baseUrl}}/api/courses
+Accept: application/json
+
+### 4. Filtro corsi avanzati
+GET {{baseUrl}}/api/courses?level=avanzato
+Accept: application/json

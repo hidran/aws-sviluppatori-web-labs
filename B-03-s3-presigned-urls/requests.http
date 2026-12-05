@@ -1,0 +1,44 @@
+### Configurazione base del backend locale
+@baseUrl = http://localhost:3001
+@uploadedKey = uploads/2026-12-03/SOSTITUITE-CON-CHIAVE-REALE.png
+
+### 1. Health check del server Presigned URLs
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Richiedete una Presigned PUT URL valida (PNG da 240 KB, scadenza 120s)
+POST {{baseUrl}}/uploads/presign
+Content-Type: application/json
+Accept: application/json
+
+{
+  "filename": "avatar-utente.png",
+  "contentType": "image/png",
+  "sizeBytes": 245760
+}
+
+### 3. Test di sicurezza: Content-Type non ammesso (deve rispondere 400 Bad Request)
+POST {{baseUrl}}/uploads/presign
+Content-Type: application/json
+Accept: application/json
+
+{
+  "filename": "script-pericoloso.exe",
+  "contentType": "application/x-msdownload",
+  "sizeBytes": 10240
+}
+
+### 4. Test di sicurezza: file oltre il limite di 10 MB (deve rispondere 400 Bad Request)
+POST {{baseUrl}}/uploads/presign
+Content-Type: application/json
+Accept: application/json
+
+{
+  "filename": "video-gigante.pdf",
+  "contentType": "application/pdf",
+  "sizeBytes": 25000000
+}
+
+### 5. Richiedete una Presigned GET URL per scaricare un file privato caricato su S3
+GET {{baseUrl}}/uploads/download-url?key={{uploadedKey}}
+Accept: application/json

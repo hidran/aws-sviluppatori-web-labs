@@ -1,0 +1,18 @@
+### Sostituite con il dominio HTTPS reale generato da AWS App Runner (senza slash finale)
+@baseUrl = https://INSERITE-IL-VOSTRO-SERVIZIO.eu-west-1.awsapprunner.com
+
+### 1. Verificate l'Health Check HTTP configurato su App Runner
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Controllate versione immagine, ambiente (APP_ENV) e runtime su App Runner
+GET {{baseUrl}}/api/info
+Accept: application/json
+
+### 3. Elenco completo dei moduli container
+GET {{baseUrl}}/api/courses
+Accept: application/json
+
+### 4. Verificate risposta 404 JSON pulita su rotta inesistente
+GET {{baseUrl}}/api/inesistente
+Accept: application/json

@@ -1,0 +1,19 @@
+### Variabile base: in locale punta al container Docker sulla porta 3000
+### (Potete sostituirla in seguito con l'URL HTTPS di App Runner o dell'ALB di ECS)
+@baseUrl = http://localhost:3000
+
+### 1. Controllo di salute del container (usato da Docker, App Runner e ALB)
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Informazioni sul runtime, architettura CPU e versione immagine
+GET {{baseUrl}}/api/info
+Accept: application/json
+
+### 3. Elenco completo dei moduli container del corso
+GET {{baseUrl}}/api/courses
+Accept: application/json
+
+### 4. Filtro per livello (intermedio)
+GET {{baseUrl}}/api/courses?level=intermedio
+Accept: application/json

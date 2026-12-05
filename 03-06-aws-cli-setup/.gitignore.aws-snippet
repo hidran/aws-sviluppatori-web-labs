@@ -1,0 +1,29 @@
+# AWS & Segreti locali - snippet sicuro per .gitignore
+# Aggiungete queste righe al .gitignore del vostro progetto prima del primo commit.
+
+# Variabili d'ambiente locali (mantenete tracciato solo .env.example)
+.env
+.env.*
+!.env.example
+
+# Cartelle e file di credenziali AWS
+.aws/
+aws-credentials*
+credentials
+*accessKeys*.csv
+*_accessKeys.csv
+
+# Chiavi SSH, certificati e chiavi private
+*.pem
+*.ppk
+*.key
+*.p12
+*.pfx
+
+# File di stato o output temporanei con possibili segreti
+.aws-sam/
+samconfig.toml.local
+terraform.tfstate
+terraform.tfstate.*
+*.tfvars
+!example.tfvars

@@ -1,0 +1,36 @@
+### Variabili di ambiente del lab (sostituite con l'Invoke URL della vostra API Gateway HTTP API)
+@baseUrl = https://INSERITE-API-ID.execute-api.eu-central-1.amazonaws.com
+@userId = demo-user
+@taskId = SOSTITUITE-CON-TASK-ID-RESTITUITO
+
+### 1. Create un nuovo task (POST /tasks -> 201 Created)
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+Accept: application/json
+x-user-id: {{userId}}
+
+{
+  "title": "Implementare API CRUD su DynamoDB",
+  "notes": "Usare DynamoDBDocumentClient e QueryCommand senza mai fare Scan",
+  "status": "OPEN"
+}
+
+### 2. Elencate tutti i task dell'utente tramite QueryCommand (GET /tasks -> 200 OK)
+GET {{baseUrl}}/tasks
+Accept: application/json
+x-user-id: {{userId}}
+
+### 3. Recuperate un singolo task per ID (GET /tasks/{id} -> 200 OK)
+GET {{baseUrl}}/tasks/{{taskId}}
+Accept: application/json
+x-user-id: {{userId}}
+
+### 4. Eliminate un task esistente (DELETE /tasks/{id} -> 200 OK)
+DELETE {{baseUrl}}/tasks/{{taskId}}
+Accept: application/json
+x-user-id: {{userId}}
+
+### 5. Verificate che il task eliminato restituisca 404 Not Found
+GET {{baseUrl}}/tasks/{{taskId}}
+Accept: application/json
+x-user-id: {{userId}}

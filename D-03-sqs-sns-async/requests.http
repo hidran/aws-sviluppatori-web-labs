@@ -1,0 +1,37 @@
+### Variabile base: sostituite con l'Invoke URL della vostra API Gateway HTTP API (Producer)
+@baseUrl = https://INSERITE-API-ID.execute-api.eu-central-1.amazonaws.com
+
+### 1. Inviate un ordine normale (risposta immediata 202 Accepted -> elaborato dal Worker SQS)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerEmail": "studente@esempio.it",
+  "amount": 49.90,
+  "items": [
+    { "sku": "AWS-COURSE-PRO", "qty": 1 }
+  ]
+}
+
+### 2. Inviate un ordine con errore simulato (per verificare batchItemFailures e instradamento in DLQ)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+Accept: application/json
+
+{
+  "orderId": "ord-dlq-test-01",
+  "customerEmail": "studente@esempio.it",
+  "amount": 19.00,
+  "simulateFailure": true
+}
+
+### 3. Verificate la validazione del payload (400 Bad Request prima ancora di toccare SQS)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerEmail": "email-non-valida",
+  "amount": -5
+}

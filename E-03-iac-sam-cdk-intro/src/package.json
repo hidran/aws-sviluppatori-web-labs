@@ -1,0 +1,14 @@
+{
+  "name": "aws-lab-e03-sam-items-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Handler Lambda Node.js 22 ESM per API serverless distribuita con AWS SAM",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "aws-course-d03-sqs-sns-async",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Disaccoppiamento asincrono con Amazon SQS, DLQ, Partial Batch Failure e SNS fan-out",
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.700.0"
+  }
+}

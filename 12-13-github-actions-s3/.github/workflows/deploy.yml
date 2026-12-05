@@ -1,0 +1,49 @@
+name: Deploy Frontend su Amazon S3 (OIDC)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Permessi minimi necessari per richiedere il JWT OIDC a GitHub
+permissions:
+  id-token: write
+  contents: read
+
+# Evita deploy paralleli sullo stesso branch in caso di push ravvicinati
+concurrency:
+  group: deploy-s3-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build e Deploy su S3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repository
+        uses: actions/checkout@v4
+
+      - name: Configura Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Installa dipendenze e compila il frontend
+        run: npm ci && npm run build
+
+      - name: Autenticazione su AWS via OIDC (senza chiavi statiche)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: github-actions-s3-deploy
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Verifica identità temporanea AWS STS
+        run: aws sts get-caller-identity
+
+      - name: Sincronizza artefatti su Amazon S3
+        # Nota: per Angular 17+ con application builder sostituite dist/ con dist/<nome-app>/browser/
+        run: aws s3 sync dist/ "s3://${{ vars.S3_BUCKET_NAME }}" --delete

@@ -1,0 +1,30 @@
+### Sostituite @baseUrl con l'output ApiUrl restituito da "sam deploy --guided"
+### (oppure http://127.0.0.1:3000 se state testando in locale con "sam local start-api")
+@baseUrl = https://xxxxxxxxxx.execute-api.eu-south-1.amazonaws.com
+
+### 1. Elencate gli elementi esistenti nella tabella DynamoDB
+GET {{baseUrl}}/items
+Accept: application/json
+
+### 2. Create un nuovo elemento tramite POST /items
+POST {{baseUrl}}/items
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Distribuire API con AWS SAM",
+  "notes": "Stack ripetibile con HTTP API, Lambda Node.js 22 e DynamoDB On-Demand"
+}
+
+### 3. Verificate la validazione dell'input (deve rispondere 400 Bad Request)
+POST {{baseUrl}}/items
+Content-Type: application/json
+Accept: application/json
+
+{
+  "notes": "Payload senza campo title"
+}
+
+### 4. Richiamate di nuovo GET /items per verificare il salvataggio su DynamoDB
+GET {{baseUrl}}/items
+Accept: application/json

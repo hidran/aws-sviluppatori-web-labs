@@ -1,0 +1,12 @@
+{
+  "name": "aws-corso-container-api",
+  "version": "1.0.0",
+  "description": "REST API Node.js 22 zero-dipendenze pronta per Docker, Amazon ECR, AWS App Runner ed ECS Fargate",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

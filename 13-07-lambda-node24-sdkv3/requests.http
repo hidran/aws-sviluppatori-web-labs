@@ -1,0 +1,22 @@
+### Variabile base: sostituite con la vostra Lambda Function URL reale (senza slash finale)
+@baseUrl = https://INSERITE-LA-VOSTRA-URL.lambda-url.eu-central-1.on.aws
+
+### 1. Elenca gli oggetti nel bucket S3 e verifica runtime Node.js 22/24
+GET {{baseUrl}}/notes
+Accept: application/json
+
+### 2. Crea una nuova nota JSON salvata direttamente su S3 via AWS SDK v3
+POST {{baseUrl}}/notes
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Aggiornamento Lambda 2026",
+  "message": "Funzione in ES Modules con AWS SDK v3 e Function URL attiva"
+}
+
+### 3. Verifica preflight CORS (come fa un browser Angular o React)
+OPTIONS {{baseUrl}}/notes
+Origin: http://localhost:4200
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type

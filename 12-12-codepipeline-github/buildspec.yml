@@ -1,0 +1,37 @@
+version: 0.2
+
+# Buildspec per applicazione frontend Angular su AWS CodeBuild (Node.js 22 LTS)
+# Usato con sorgente GitHub collegata tramite AWS CodeConnections
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - echo "Verifica versioni Node.js e npm..."
+      - node -v
+      - npm -v
+      - echo "Installazione dipendenze pulite con npm ci..."
+      - npm ci
+
+  build:
+    commands:
+      - echo "Compilazione build di produzione Angular..."
+      - npm run build -- --configuration=production
+
+  post_build:
+    commands:
+      - echo "Build completata. Verifica cartella di output:"
+      - ls -la dist/
+
+artifacts:
+  files:
+    - '**/*'
+  # Con outputPath impostato su dist/ usate 'dist'.
+  # Con Angular 17+ (application builder) impostate es. 'dist/ums/browser'.
+  # Con Angular <= 16 (browser builder) impostate es. 'dist/ums'.
+  base-directory: 'dist'
+
+cache:
+  paths:
+    - 'node_modules/**/*'

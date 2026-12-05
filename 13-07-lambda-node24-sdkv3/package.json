@@ -1,0 +1,17 @@
+{
+  "name": "aws-lambda-node24-sdkv3-demo",
+  "version": "1.0.0",
+  "description": "Lab Lezione 13.7: AWS Lambda Node.js 22/24 ESM con AWS SDK v3 e Function URL",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "check": "node --check index.mjs",
+    "package": "zip -r function.zip index.mjs package.json"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.750.0"
+  }
+}

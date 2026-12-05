@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Upload Diretto S3 con Presigned URL</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 680px;
+      margin: 2.5rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #1f2937;
+    }
+    .card {
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 1.5rem;
+      background: #ffffff;
+    }
+    button {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 0.75rem;
+    }
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    button.secondary {
+      background: #0f766e;
+      margin-left: 0.5rem;
+    }
+    pre {
+      background: #111827;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+    }
+    .hint {
+      color: #4b5563;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Upload sicuro su S3 privato (Presigned URL)</h1>
+    <p class="hint">
+      Formati consentiti: JPEG, PNG, WebP o PDF (massimo 10 MB). Il backend firma solo l'URL;
+      il file viene inviato direttamente dal browser ad Amazon S3 via <code>PUT</code>.
+    </p>
+
+    <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+    <div>
+      <button id="uploadBtn" type="button">Carica direttamente su S3</button>
+      <button id="downloadBtn" type="button" class="secondary" disabled>
+        Apri link temporaneo di download
+      </button>
+    </div>
+
+    <h3>Log operativo</h3>
+    <pre id="log">Seleziona un file per iniziare...</pre>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const logEl = document.getElementById('log');
+
+    let lastUploadedKey = null;
+
+    function appendLog(message) {
+      logEl.textContent += `\n${message}`;
+    }
+
+    uploadBtn.addEventListener('click', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) {
+        logEl.textContent = 'Seleziona prima un file.';
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      downloadBtn.disabled = true;
+      lastUploadedKey = null;
+      logEl.textContent = `1. Richiesta Presigned PUT URL al backend per "${file.name}" (${file.type}, ${file.size} byte)...`;
+
+      try {
+        const presignRes = await fetch('/uploads/presign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: file.name,
+            contentType: file.type,
+            sizeBytes: file.size,
+          }),
+        });
+
+        const presignData = await presignRes.json();
+        if (!presignRes.ok) {
+          throw new Error(presignData.error || `Errore backend (${presignRes.status})`);
+        }
+
+        appendLog(`2. URL firmato ricevuto (scade tra ${presignData.expiresInSeconds}s).`);
+        appendLog(`   Chiave S3 assegnata: ${presignData.key}`);
+        appendLog('3. Invio diretto del file ad Amazon S3 con fetch PUT...');
+
+        const s3Res = await fetch(presignData.uploadUrl, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': file.type,
+          },
+          body: file,
+        });
+
+        if (!s3Res.ok) {
+          const s3ErrorText = await s3Res.text();
+          throw new Error(`Upload su S3 fallito (${s3Res.status}): ${s3ErrorText}`);
+        }
+
+        lastUploadedKey = presignData.key;
+        downloadBtn.disabled = false;
+        appendLog(`4. Upload completato con successo! Stato S3: ${s3Res.status} OK.`);
+      } catch (err) {
+        appendLog(`ERRORE: ${err.message}`);
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    downloadBtn.addEventListener('click', async () => {
+      if (!lastUploadedKey) return;
+      appendLog(`5. Richiesta Presigned GET URL per ${lastUploadedKey}...`);
+
+      try {
+        const res = await fetch(`/uploads/download-url?key=${encodeURIComponent(lastUploadedKey)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Errore download URL (${res.status})`);
+        }
+        appendLog(`6. Link temporaneo generato (valido ${data.expiresInSeconds}s). Apertura in nuova scheda...`);
+        window.open(data.downloadUrl, '_blank', 'noopener,noreferrer');
+      } catch (err) {
+        appendLog(`ERRORE: ${err.message}`);
+      }
+    });
+  </script>
+</body>
+</html>

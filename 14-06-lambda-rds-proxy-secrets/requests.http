@@ -1,0 +1,20 @@
+### Sostituite con l'endpoint del vostro API Gateway HTTP API (oppure Function URL)
+@baseUrl = https://INSERITE-IL-VOSTRO-API-ID.execute-api.eu-central-1.amazonaws.com
+
+### 1. Health check: verifica recupero segreto da Secrets Manager e connessione via RDS Proxy
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Elenca gli utenti dalla tabella MySQL tramite RDS Proxy
+GET {{baseUrl}}/users
+Accept: application/json
+
+### 3. Inserisce un nuovo utente con query parametrizzata
+POST {{baseUrl}}/users
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Giulia Bianchi",
+  "email": "giulia.bianchi@example.com"
+}

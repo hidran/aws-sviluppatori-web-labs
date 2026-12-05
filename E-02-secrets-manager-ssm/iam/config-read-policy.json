@@ -1,0 +1,22 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadAppConfigFromSsmPrefix",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParametersByPath",
+        "ssm:GetParameter"
+      ],
+      "Resource": "arn:aws:ssm:eu-south-1:123456789012:parameter/myapp/prod/*"
+    },
+    {
+      "Sid": "ReadDbCredentialsFromSecretsManager",
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:GetSecretValue"
+      ],
+      "Resource": "arn:aws:secretsmanager:eu-south-1:123456789012:secret:myapp/prod/db-*"
+    }
+  ]
+}

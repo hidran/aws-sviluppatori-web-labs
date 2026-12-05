@@ -1,0 +1,22 @@
+### Lab A.2 - Application Load Balancer (ALB) e Target Group
+### Sostituite @albBaseUrl con il DNS name reale del vostro ALB (dalla console EC2 -> Load Balancers).
+### Usate VS Code (estensione REST Client) oppure l'HTTP Client integrato in IntelliJ / WebStorm.
+
+@albBaseUrl = http://alb-web-demo-123456789.eu-central-1.elb.amazonaws.com
+
+### 1. Verifica Health Check dell'applicazione
+GET {{albBaseUrl}}/health
+Accept: application/json
+
+### 2. Verifica distribuzione Round-Robin e Availability Zone via IMDSv2
+### Eseguite questa richiesta 3-4 volte di fila: vedrete cambiare instanceId e availabilityZone!
+GET {{albBaseUrl}}/api/whoami
+Accept: application/json
+
+### 3. Verifica regola path-based routing /api/*
+GET {{albBaseUrl}}/api/info
+Accept: application/json
+
+### 4. Verifica rotta principale (default rule)
+GET {{albBaseUrl}}/
+Accept: application/json

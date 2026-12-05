@@ -1,0 +1,22 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowListTargetS3Bucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::NOME-DEL-VOSTRO-BUCKET"
+    },
+    {
+      "Sid": "AllowPutAndDeleteBucketObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::NOME-DEL-VOSTRO-BUCKET/*"
+    }
+  ]
+}

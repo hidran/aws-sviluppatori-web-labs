@@ -1,0 +1,11 @@
+{
+  "name": "aws-course-d02-lambda-dynamodb-crud",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CRUD serverless su DynamoDB con AWS Lambda (Node.js 22/24 ESM) e AWS SDK v3",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0"
+  }
+}

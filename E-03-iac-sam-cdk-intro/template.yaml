@@ -1,0 +1,89 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: API Serverless con HTTP API, Lambda Node.js 22 e DynamoDB gestita con AWS SAM
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - arm64
+    Timeout: 10
+    MemorySize: 256
+    LoggingConfig:
+      LogFormat: JSON
+
+Resources:
+  ItemsHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - content-type
+
+  ItemsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: index.handler
+      Description: Gestisce GET /items e POST /items su DynamoDB
+      Environment:
+        Variables:
+          TABLE_NAME:
+            Ref: ItemsTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName:
+              Ref: ItemsTable
+      Events:
+        ListItems:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: ItemsHttpApi
+            Path: /items
+            Method: GET
+        CreateItem:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: ItemsHttpApi
+            Path: /items
+            Method: POST
+
+  ItemsFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName:
+        Fn::Sub: /aws/lambda/${ItemsFunction}
+      RetentionInDays: 14
+
+  ItemsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+Outputs:
+  ApiUrl:
+    Description: Endpoint HTTPS della HTTP API distribuita con AWS SAM
+    Value:
+      Fn::Sub: https://${ItemsHttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  TableName:
+    Description: Nome della tabella DynamoDB creata dallo stack
+    Value:
+      Ref: ItemsTable
+  FunctionName:
+    Description: Nome della funzione Lambda creata dallo stack
+    Value:
+      Ref: ItemsFunction

@@ -1,0 +1,21 @@
+### Variabili del lab (sostituite con l'Invoke URL della vostra HTTP API e l'ID Token di Cognito)
+@baseUrl = https://INSERITE-API-ID.execute-api.eu-central-1.amazonaws.com
+@jwtToken = INCOLLATE-QUI-IL-VOSTRO-COGNITO-ID-TOKEN
+
+### 1. Endpoint pubblico opzionale senza token (200 OK)
+GET {{baseUrl}}/public
+Accept: application/json
+
+### 2. Chiamata a GET /me SENZA token -> bloccata da API Gateway con 401 Unauthorized (Lambda NON viene invocata!)
+GET {{baseUrl}}/me
+Accept: application/json
+
+### 3. Chiamata a GET /me CON token scaduto o non valido -> 401 Unauthorized da API Gateway
+GET {{baseUrl}}/me
+Accept: application/json
+Authorization: Bearer token.non.valido
+
+### 4. Chiamata a GET /me CON Cognito JWT valido -> 200 OK con claim sub ed email estratti in Lambda
+GET {{baseUrl}}/me
+Accept: application/json
+Authorization: Bearer {{jwtToken}}
